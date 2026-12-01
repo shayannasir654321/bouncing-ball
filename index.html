@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Second Wind: 3D Helix Ascent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Full-Screen 3D WebGL Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Minimalist Play Store Gameplay HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top-Center Helix-Style Level Progress Bar with Tier Tag -->
+    <div class="top-hud">
+      <div class="tier-tag-pill" id="hud-tier-tag">EASY</div>
+      <div class="progress-container">
+        <span id="hud-cur-level" class="level-bubble current">1</span>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+          <div id="progress-ball" class="progress-indicator-dot"></div>
+        </div>
+        <span id="hud-next-level" class="level-bubble next">2</span>
+      </div>
+
+      <!-- One Big Bold Height Counter -->
+      <div class="score-display">
+        <span id="score-val">0</span><span class="score-unit">m</span>
+      </div>
+
+      <!-- Subtle Kinetic Dive Floating Hint -->
+      <div id="dive-hint" class="dive-pill">
+        HOLD SPACE OR RIGHT CLICK TO FAST-FALL & CHARGE!
+      </div>
+    </div>
+
+    <!-- Compact Bounce Back Callout -->
+    <div id="bounce-back-popup" class="bounce-callout bounce-back-banner hidden">BOUNCE BACK! x2</div>
+
+    <!-- Top-Right Unobtrusive Circular Mute Button & Level Select Icon -->
+    <div class="top-right-controls">
+      <button id="btn-menu-back" class="circle-btn" aria-label="Level Select">
+        <span>☰</span>
+      </button>
+      <button id="btn-audio" class="circle-btn" aria-label="Toggle Audio">
+        <span id="audio-icon">🔊</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Transparent Live Start Screen Overlay (3D tower & bouncing ball 100% visible) -->
+  <div id="start-overlay" class="overlay-transparent">
+    <div class="title-container">
+      <h1 class="game-logo">SECOND WIND</h1>
+      <p class="game-tagline">BOUNCE BACK!</p>
+    </div>
+
+    <!-- 10-Level Select Grid with Difficulty Badges -->
+    <div class="level-select-container">
+      <div class="tier-label-header">
+        <span class="tier-badge-small easy">EASY (1–3)</span>
+        <span class="tier-badge-small medium">MEDIUM (4–7)</span>
+        <span class="tier-badge-small hard">HARD (8–10)</span>
+      </div>
+      <div class="level-grid-10" id="level-grid-10">
+        <!-- Rendered dynamically via game.js -->
+      </div>
+    </div>
+
+    <!-- Big Vibrant Pulsing Play Button -->
+    <button id="btn-play" class="btn-play-pulse">
+      <span id="btn-play-label">PLAY LEVEL 1</span>
+    </button>
+
+    <div class="control-tip">
+      <span>Drag or A/D to Rotate</span> &bull; <span>Hold Space or Right-Click to Dive</span>
+    </div>
+  </div>
+
+  <!-- Clean Frosted Card: Level Complete Pop-up -->
+  <div id="level-complete-modal" class="overlay-modal hidden">
+    <div class="frosted-card victory-card">
+      <div class="card-emoji">🏆</div>
+      <h2 class="card-title">LEVEL COMPLETED!</h2>
+      <p class="card-subtitle" id="clear-level-text">Level 1 Conquered</p>
+
+      <div class="stats-badge">
+        <div class="stat-col">
+          <span class="stat-num" id="stat-time">00:15</span>
+          <span class="stat-lbl">TIME</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-col">
+          <span class="stat-num" id="stat-combo">x2.0</span>
+          <span class="stat-lbl">COMBO</span>
+        </div>
+      </div>
+
+      <button id="btn-next-level" class="btn-action btn-green">
+        <span id="btn-next-text">NEXT LEVEL</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Clean Frosted Card: Retry Pop-up (DIED) -->
+  <div id="gameover-modal" class="overlay-modal hidden">
+    <div class="frosted-card fail-card">
+      <div class="card-emoji">💥</div>
+      <h2 class="card-title" id="fail-title">DIED</h2>
+      <p class="card-subtitle" id="fail-desc">Fell too far without landing</p>
+
+      <div class="stats-badge">
+        <div class="stat-col">
+          <span class="stat-num" id="stat-best-height">45m</span>
+          <span class="stat-lbl">BEST HEIGHT</span>
+        </div>
+      </div>
+
+      <button id="btn-retry" class="btn-action btn-coral">
+        <span>TRY AGAIN</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main ES6 Module Game Logic -->
+  <script type="module" src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,566 @@
+/* ==========================================================================
+   SECOND WIND: PLAY STORE HYPER-CASUAL ARCADE STYLES
+   10-Level Campaign (Easy, Medium, Hard) & Precision Responsive Layout
+   ========================================================================== */
+
+:root {
+  --primary-blue: #0ea5e9;
+  --vibrant-coral: #f43f5e;
+  --sunny-gold: #facc15;
+  --fresh-green: #22c55e;
+  --dark-navy: #0f172a;
+  --font-family: 'Nunito', 'Poppins', system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-family);
+  background-color: #38bdf8;
+}
+
+#canvas-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   1. MINIMALIST TOP-CENTER GAMEPLAY HUD (HELIX JUMP STYLE)
+   ========================================================================== */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 18px;
+}
+
+.top-hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 380px;
+}
+
+.tier-tag-pill {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--dark-navy);
+  margin-bottom: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.tier-tag-pill.easy { background: #e0f2fe; color: #0ea5e9; }
+.tier-tag-pill.medium { background: #ffedd5; color: #fb923c; }
+.tier-tag-pill.hard { background: #f3e8ff; color: #7c3aed; }
+
+/* Level Progress Bar [1] ━━━━●━━━━ [2] */
+.progress-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 82%;
+  max-width: 290px;
+}
+
+.level-bubble {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.level-bubble.current {
+  background: var(--sunny-gold);
+  color: var(--dark-navy);
+}
+
+.level-bubble.next {
+  background: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.progress-track {
+  flex: 1;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 20px;
+  position: relative;
+  overflow: visible;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #facc15, #22c55e);
+  border-radius: 20px;
+  transition: width 0.1s linear;
+}
+
+.progress-indicator-dot {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  background: #ffffff;
+  border: 3px solid #22c55e;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: left 0.1s linear;
+}
+
+/* Big Bold Score / Altitude */
+.score-display {
+  margin-top: 4px;
+  font-size: clamp(34px, 8vw, 48px);
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.score-unit {
+  font-size: 18px;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+.dive-pill {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.95);
+  transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  background: #facc15;
+  color: var(--dark-navy);
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-top: 4px;
+  box-shadow: 0 4px 15px rgba(250, 204, 21, 0.4);
+}
+
+.dive-pill.active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Floating Juicy "BOUNCE BACK!" Pop-up Banner */
+.bounce-back-banner {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  color: #0f172a;
+  font-size: clamp(22px, 5.5vw, 32px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 10px 28px;
+  border-radius: 50px;
+  box-shadow: 0 10px 30px rgba(250, 204, 21, 0.65), 0 0 40px rgba(255, 255, 255, 0.8);
+  border: 3px solid #ffffff;
+  animation: bounceBackPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  pointer-events: none;
+  z-index: 25;
+}
+
+@keyframes bounceBackPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20%) scale(0.5) rotate(-6deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15) rotate(2deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -70%) scale(0.9);
+  }
+}
+
+/* Top-Right Controls */
+.top-right-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.circle-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+  backdrop-filter: blur(8px);
+}
+
+.circle-btn:hover {
+  transform: scale(1.08);
+  background: #ffffff;
+}
+
+.circle-btn:active {
+  transform: scale(0.95);
+}
+
+/* ==========================================================================
+   2. TRANSPARENT LIVE START SCREEN (10-Level Select Grid)
+   ========================================================================== */
+.overlay-transparent {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(24px, 4vh, 45px) 16px 28px;
+  pointer-events: none;
+}
+
+.title-container {
+  text-align: center;
+  pointer-events: auto;
+}
+
+.game-logo {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(34px, 8vw, 56px);
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  text-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+}
+
+.game-tagline {
+  font-size: clamp(13px, 3vw, 17px);
+  font-weight: 800;
+  color: var(--sunny-gold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 4px;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+/* 10-Level Grid Container */
+.level-select-container {
+  width: min(440px, 94vw);
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 24px;
+  padding: 14px 18px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+  pointer-events: auto;
+  margin: 10px 0;
+}
+
+.tier-label-header {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 10px;
+}
+
+.tier-badge-small {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 12px;
+}
+
+.tier-badge-small.easy { background: #e0f2fe; color: #0ea5e9; }
+.tier-badge-small.medium { background: #ffedd5; color: #fb923c; }
+.tier-badge-small.hard { background: #f3e8ff; color: #7c3aed; }
+
+.level-grid-10 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.lvl-card-10 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border-radius: 14px;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--dark-navy);
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  font-family: var(--font-family);
+}
+
+.lvl-card-10 .lvl-num {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.lvl-card-10 .lvl-ht {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.lvl-card-10:hover:not(.locked) {
+  transform: translateY(-2px) scale(1.05);
+  background: #ffffff;
+}
+
+.lvl-card-10.active {
+  background: var(--sunny-gold) !important;
+  color: var(--dark-navy) !important;
+  transform: scale(1.08);
+  box-shadow: 0 6px 18px rgba(250, 204, 21, 0.5) !important;
+}
+
+.lvl-card-10.locked {
+  opacity: 0.45;
+  background: #e2e8f0;
+  cursor: not-allowed;
+}
+
+.lvl-card-10.tier-easy { border-bottom: 3px solid #0ea5e9; }
+.lvl-card-10.tier-medium { border-bottom: 3px solid #fb923c; }
+.lvl-card-10.tier-hard { border-bottom: 3px solid #7c3aed; }
+
+/* Big Vibrant Pulsing Play Button */
+.btn-play-pulse {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #ffffff;
+  border: none;
+  border-radius: 50px;
+  padding: 16px 48px;
+  font-family: var(--font-family);
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 10px 30px rgba(34, 197, 94, 0.45), 0 4px 0 #15803d;
+  transition: transform 0.12s ease;
+  animation: pulseButton 2s infinite ease-in-out;
+}
+
+.btn-play-pulse:hover {
+  transform: scale(1.06);
+}
+
+.btn-play-pulse:active {
+  transform: scale(0.97) translateY(3px);
+  box-shadow: 0 6px 15px rgba(34, 197, 94, 0.35);
+}
+
+@keyframes pulseButton {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 10px 30px rgba(34, 197, 94, 0.45);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 14px 40px rgba(34, 197, 94, 0.65);
+  }
+}
+
+.control-tip {
+  font-size: 12px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   3. FROSTED CARDS (LEVEL COMPLETE & GAME OVER POP-UPS)
+   ========================================================================== */
+.overlay-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.frosted-card {
+  width: min(380px, 92vw);
+  background: #ffffff;
+  border-radius: 32px;
+  padding: 34px 28px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: popCard 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popCard {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.card-emoji {
+  font-size: 56px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--dark-navy);
+  line-height: 1.1;
+}
+
+.card-subtitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.stats-badge {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  background: #f1f5f9;
+  border-radius: 18px;
+  padding: 14px 24px;
+  margin: 22px 0 24px;
+  width: 100%;
+}
+
+.stat-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-num {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--dark-navy);
+}
+
+.stat-lbl {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.05em;
+}
+
+.stat-divider {
+  width: 1px;
+  height: 28px;
+  background: #cbd5e1;
+}
+
+/* Action Buttons */
+.btn-action {
+  width: 100%;
+  border: none;
+  border-radius: 50px;
+  padding: 16px 28px;
+  font-family: var(--font-family);
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-green {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.4), 0 3px 0 #15803d;
+}
+
+.btn-coral {
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  box-shadow: 0 8px 24px rgba(244, 63, 94, 0.4), 0 3px 0 #be123c;
+}
+
+.btn-action:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn-action:active {
+  transform: translateY(2px) scale(0.98);
+}
